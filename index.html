@@ -2,8 +2,14 @@
 <html lang="pt-BR" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090909" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zé & Barba" />
+  <link rel="manifest" href="manifest.json" />
   <title>Zé & Barba — Agendamento & Experiência Exclusiva</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +20,7 @@
       --bg-base: #090909;
       --gold: #c99726;
       --gold-dim: rgba(201, 151, 38, 0.16);
-      --gold-border: rgba(201, 151, 38, 0.42);
+      --gold-border: rgba(201, 151, 38, 0.45);
       --text-main: #f0f0f0;
       --text-muted: #8e8e8e;
     }
@@ -43,7 +49,6 @@
       pointer-events: none;
     }
 
-    /* Granulação fosca pura (sem pontilhismo) */
     .matte-grain-layer {
       position: fixed;
       inset: 0;
@@ -53,11 +58,10 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
     }
 
-    /* Superfícies de vidro fosco */
     .frosted-panel {
-      background: rgba(14, 14, 14, 0.68);
-      backdrop-filter: blur(16px) saturate(115%);
-      -webkit-backdrop-filter: blur(16px) saturate(115%);
+      background: rgba(14, 14, 14, 0.72);
+      backdrop-filter: blur(18px) saturate(115%);
+      -webkit-backdrop-filter: blur(18px) saturate(115%);
     }
 
     .frosted-card {
@@ -67,16 +71,12 @@
     }
 
     /* =========================================================
-       ASSINATURA DA LOGO (REMOVE FUNDO BRANCO NO FUNDO ESCURO)
+       ASSINATURA DA LOGO
        ========================================================= */
     .logo-signature {
       filter: invert(1) grayscale(1) contrast(1.75) brightness(1.08);
       mix-blend-mode: screen;
-      transition: transform 0.35s ease, opacity 0.35s ease;
-    }
-
-    .logo-signature:hover {
-      transform: scale(1.03);
+      transition: transform 0.35s ease;
     }
 
     /* =========================================================
@@ -160,7 +160,7 @@
     }
 
     /* =========================================================
-       ANIMAÇÕES DE ENTRADA & ELEMENTOS DE APP
+       ELEMENTOS INTERATIVOS DO APP & REVEAL
        ========================================================= */
     .reveal-up {
       opacity: 0;
@@ -198,6 +198,48 @@
       border-color: var(--gold);
       background: var(--gold-dim);
     }
+
+    .app-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0.72rem 0.95rem;
+      color: #ffffff;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+    .app-input::placeholder {
+      color: #6b6b6b;
+    }
+    .app-input:focus {
+      border-color: var(--gold);
+      background: rgba(201, 151, 38, 0.06);
+    }
+
+    /* =========================================================
+       MODO PWA STANDALONE (QUANDO ABERTO PELA TELA DE INÍCIO)
+       ========================================================= */
+    body.is-pwa-mode .landing-only {
+      display: none !important;
+    }
+    body.is-pwa-mode .pwa-welcome-banner {
+      display: block !important;
+    }
+    body.is-pwa-mode #app-agendamento {
+      padding-top: 1.5rem;
+      padding-bottom: 2.5rem;
+      min-height: calc(100dvh - 76px);
+      display: flex;
+      align-items: center;
+    }
+    body.is-pwa-mode #hero-grid {
+      grid-template-columns: 1fr;
+    }
+    body.is-pwa-mode #booking-col {
+      grid-column: span 12 / span 12;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-[#c99726] selection:text-black">
@@ -216,7 +258,7 @@
           src="images/image.png" 
           onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
           alt="Assinatura Zé & Barba" 
-          class="h-12 sm:h-14 w-auto object-contain logo-signature"
+          class="h-11 sm:h-13 w-auto object-contain logo-signature"
         />
         <span style="display:none;" class="text-lg font-bold tracking-[0.14em] uppercase text-white">
           Zé <span class="text-[#c99726]">&</span> Barba
@@ -227,25 +269,32 @@
         </div>
       </a>
 
-      <nav class="hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase text-neutral-400">
+      <nav class="landing-only hidden md:flex items-center gap-8 text-xs tracking-[0.18em] uppercase text-neutral-400">
         <a href="#app-agendamento" class="hover:text-[#c99726] transition-colors">Agendar Agora</a>
         <a href="#servicos" class="hover:text-[#c99726] transition-colors">Serviços</a>
-        <a href="#experiencia-app" class="hover:text-[#c99726] transition-colors">Acesso App</a>
+        <a href="#experiencia-app" class="hover:text-[#c99726] transition-colors">Baixar App</a>
       </nav>
 
-      <a href="#app-agendamento" class="ui-btn ui-btn--gold text-xs sm:text-sm !py-2.5 !px-4">
-        Reservar Horário
-      </a>
+      <div class="flex items-center gap-2.5">
+        <!-- Botão para você demonstrar o Modo PWA ao vivo para o cliente -->
+        <button id="toggle-pwa-preview" type="button" class="font-mono-tech text-[10px] uppercase tracking-wider px-3 py-2 rounded border border-[#c99726]/40 text-[#e5b94c] bg-[#c99726]/10 hover:bg-[#c99726]/20 transition-colors">
+          Simular App
+        </button>
+
+        <a href="#app-agendamento" class="landing-only ui-btn ui-btn--gold text-xs sm:text-sm !py-2.5 !px-4">
+          Reservar
+        </a>
+      </div>
     </div>
   </header>
 
   <main class="relative z-10">
     <!-- HERO + SIMULADOR DE APP INTERATIVO -->
     <section id="app-agendamento" class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 md:pt-16 md:pb-28">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div id="hero-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center w-full">
         
-        <!-- Lado Esquerdo -->
-        <div class="lg:col-span-6 space-y-6">
+        <!-- Lado Esquerdo (Exibido no site normal; ocultado no Modo App instalado) -->
+        <div class="landing-only lg:col-span-6 space-y-6">
           <div class="inline-flex items-center gap-2.5 px-3 py-1.5 border border-[#c99726]/35 bg-[#c99726]/10 backdrop-blur-md rounded-full reveal-up">
             <span class="w-2 h-2 rounded-full bg-[#c99726] pulse-gold"></span>
             <span class="font-mono-tech text-[11px] tracking-[0.18em] uppercase text-[#e5b94c]">
@@ -258,7 +307,7 @@
           </h1>
 
           <p class="text-base text-neutral-300/80 max-w-lg leading-relaxed reveal-up" style="transition-delay: 150ms;">
-            Esqueça esperar resposta no direct. Escolha o serviço, selecione o melhor horário direto no painel ao lado e confirme seu atendimento na <strong class="text-white font-medium">Zé & Barba</strong> com um toque.
+            Esqueça esperar resposta no direct. Escolha seu barbeiro, o serviço e o horário direto no painel ao lado e confirme seu atendimento na <strong class="text-white font-medium">Zé & Barba</strong> com um toque.
           </p>
 
           <div class="flex flex-wrap items-center gap-4 pt-2 reveal-up" style="transition-delay: 220ms;">
@@ -270,11 +319,10 @@
             </a>
           </div>
 
-          <!-- Diferenciais discretos -->
           <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/10 max-w-md reveal-up" style="transition-delay: 290ms;">
             <div>
               <p class="font-mono-tech text-xs text-[#c99726]">01 // RÁPIDO</p>
-              <p class="text-xs sm:text-sm text-neutral-300 mt-1">Sem baixar app</p>
+              <p class="text-xs sm:text-sm text-neutral-300 mt-1">App na tela inicial</p>
             </div>
             <div>
               <p class="font-mono-tech text-xs text-[#c99726]">02 // DIRETO</p>
@@ -287,12 +335,26 @@
           </div>
         </div>
 
-        <!-- Lado Direito: Interface Estilo App Mobile em Vidro Fosco -->
-        <div class="lg:col-span-6 reveal-up" style="transition-delay: 160ms;">
+        <!-- Lado Direito / Tela Principal do App PWA -->
+        <div id="booking-col" class="lg:col-span-6 reveal-up" style="transition-delay: 120ms;">
+          
+          <!-- Dizeres exclusivos quando aberto pelo App na tela inicial -->
+          <div class="pwa-welcome-banner hidden max-w-md mx-auto text-center mb-5 space-y-1.5">
+            <span class="font-mono-tech text-[10px] tracking-[0.24em] uppercase text-[#c99726]">
+              Bem-vindo de volta à cadeira
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white">
+              Estilo afiado, zero espera.
+            </h2>
+            <p class="text-xs text-neutral-400">
+              Preencha seu nome, escolha o profissional e garanta seu horário na Zé & Barba.
+            </p>
+          </div>
+
           <div class="max-w-md mx-auto rounded-[28px] border border-white/15 frosted-panel p-5 sm:p-6 shadow-[0_25px_70px_rgba(0,0,0,0.85)] relative">
             
             <!-- Barra superior estilo App -->
-            <div class="flex items-center justify-between pb-4 mb-5 border-b border-white/10">
+            <div class="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
               <div class="flex items-center gap-3">
                 <img 
                   src="images/image.png" 
@@ -302,7 +364,7 @@
                 />
                 <div>
                   <p class="text-xs font-bold uppercase tracking-wider text-white">Zé & Barba</p>
-                  <p class="font-mono-tech text-[10px] text-[#c99726]">Agendamento Online</p>
+                  <p class="font-mono-tech text-[10px] text-[#c99726]">Agendamento Direto</p>
                 </div>
               </div>
               <span class="font-mono-tech text-[10px] px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300">
@@ -310,42 +372,89 @@
               </span>
             </div>
 
-            <!-- Passo 1: Escolher Serviço -->
-            <div class="mb-5">
-              <label class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2.5">
-                1. Selecione o Serviço
+            <!-- Passo 1: Nome do Cliente -->
+            <div class="mb-4">
+              <label for="client-name" class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2">
+                1. Seu Nome
+              </label>
+              <input 
+                id="client-name" 
+                type="text" 
+                placeholder="Ex: Lucas Silva" 
+                autocomplete="name"
+                class="app-input"
+              />
+            </div>
+
+            <!-- Passo 2: Escolher Barbeiro -->
+            <div class="mb-4">
+              <label class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2">
+                2. Profissional
+              </label>
+              <div class="grid grid-cols-1 gap-2" id="barber-list">
+                <button type="button" data-barber="O disponível da rodada" class="app-option selected w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2 h-2 rounded-full bg-[#c99726]"></span>
+                    <div>
+                      <span class="block text-xs sm:text-sm font-semibold text-white">O disponível da rodada</span>
+                      <span class="block text-[10px] text-neutral-400">Atendimento mais rápido na hora</span>
+                    </div>
+                  </div>
+                  <span class="font-mono-tech text-[10px] uppercase px-2 py-0.5 rounded bg-[#c99726]/20 text-[#e5b94c]">
+                    Ágil
+                  </span>
+                </button>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-barber="Zé" class="app-option px-3 py-2.5 rounded-xl text-left">
+                    <span class="block text-xs sm:text-sm font-medium text-white">Zé</span>
+                    <span class="block text-[10px] text-neutral-400">Barbeiro Chefe</span>
+                  </button>
+
+                  <button type="button" data-barber="Equipe Zé & Barba" class="app-option px-3 py-2.5 rounded-xl text-left">
+                    <span class="block text-xs sm:text-sm font-medium text-white">Barbeiro 02</span>
+                    <span class="block text-[10px] text-neutral-400">Especialista</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Passo 3: Escolher Serviço -->
+            <div class="mb-4">
+              <label class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2">
+                3. Selecione o Serviço
               </label>
               <div class="grid grid-cols-1 gap-2" id="service-list">
-                <button type="button" data-service="Corte + Barba Completo" data-price="R$ 85" class="app-option selected w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left">
+                <button type="button" data-service="Corte + Barba Completo" data-price="R$ 85" class="app-option selected w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left">
                   <div>
-                    <span class="block text-sm font-medium text-white">Corte + Barba Completo</span>
-                    <span class="block text-[11px] text-neutral-400">45 min • Acabamento na navalha</span>
+                    <span class="block text-xs sm:text-sm font-medium text-white">Corte + Barba Completo</span>
+                    <span class="block text-[10px] text-neutral-400">45 min • Acabamento na navalha</span>
                   </div>
                   <span class="font-mono-tech text-xs font-bold text-[#c99726]">R$ 85</span>
                 </button>
 
-                <button type="button" data-service="Corte Degradê / Social" data-price="R$ 50" class="app-option w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left">
+                <button type="button" data-service="Corte Degradê / Social" data-price="R$ 50" class="app-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left">
                   <div>
-                    <span class="block text-sm font-medium text-white">Corte Degradê / Social</span>
-                    <span class="block text-[11px] text-neutral-400">30 min • Lavagem inclusa</span>
+                    <span class="block text-xs sm:text-sm font-medium text-white">Corte Degradê / Social</span>
+                    <span class="block text-[10px] text-neutral-400">30 min • Lavagem inclusa</span>
                   </div>
                   <span class="font-mono-tech text-xs font-bold text-[#c99726]">R$ 50</span>
                 </button>
 
-                <button type="button" data-service="Barboterapia & Alinhamento" data-price="R$ 45" class="app-option w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-left">
+                <button type="button" data-service="Barboterapia & Alinhamento" data-price="R$ 45" class="app-option w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left">
                   <div>
-                    <span class="block text-sm font-medium text-white">Barboterapia & Alinhamento</span>
-                    <span class="block text-[11px] text-neutral-400">30 min • Toalha quente</span>
+                    <span class="block text-xs sm:text-sm font-medium text-white">Barboterapia & Alinhamento</span>
+                    <span class="block text-[10px] text-neutral-400">30 min • Toalha quente</span>
                   </div>
                   <span class="font-mono-tech text-xs font-bold text-[#c99726]">R$ 45</span>
                 </button>
               </div>
             </div>
 
-            <!-- Passo 2: Escolher Horário -->
-            <div class="mb-6">
-              <label class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2.5">
-                2. Horários Disponíveis
+            <!-- Passo 4: Escolher Horário -->
+            <div class="mb-5">
+              <label class="block font-mono-tech text-[11px] uppercase tracking-wider text-neutral-400 mb-2">
+                4. Horários Disponíveis
               </label>
               <div class="grid grid-cols-4 gap-2" id="time-list">
                 <button type="button" data-time="10:00" class="app-option py-2 rounded-lg font-mono-tech text-xs text-center text-neutral-200">10:00</button>
@@ -357,9 +466,9 @@
 
             <!-- Resumo + Botão CodePen -->
             <div class="pt-4 border-t border-white/10">
-              <div class="flex items-center justify-between text-xs text-neutral-400 mb-3">
-                <span>Resumo: <strong id="summary-text" class="text-white">Corte + Barba • 14:30</strong></span>
-                <span id="summary-price" class="font-mono-tech text-[#c99726] font-bold">R$ 85</span>
+              <div class="flex items-center justify-between text-xs text-neutral-400 mb-3 gap-2">
+                <span class="truncate">Resumo: <strong id="summary-text" class="text-white">Corte + Barba • 14:30</strong></span>
+                <span id="summary-price" class="font-mono-tech text-[#c99726] font-bold shrink-0">R$ 85</span>
               </div>
 
               <button id="confirm-booking-btn" type="button" class="ui-btn ui-btn--gold w-full">
@@ -373,7 +482,7 @@
     </section>
 
     <!-- SEÇÃO 2: MENU DE SERVIÇOS -->
-    <section id="servicos" class="max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
+    <section id="servicos" class="landing-only max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 reveal-up">
         <div>
           <span class="font-mono-tech text-xs tracking-[0.22em] text-[#c99726] uppercase">Tabela Oficial</span>
@@ -423,18 +532,18 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 3: VENDA DA IDEIA DE WEB APP + ASSINATURA -->
-    <section id="experiencia-app" class="max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
+    <!-- SEÇÃO 3: VENDA DA IDEIA DE WEB APP -->
+    <section id="experiencia-app" class="landing-only max-w-6xl mx-auto px-5 sm:px-8 py-20 border-t border-white/10">
       <div class="rounded-2xl border border-[#c99726]/30 frosted-panel p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-8 reveal-up">
         <div class="space-y-3 max-w-xl">
           <span class="font-mono-tech text-xs tracking-[0.2em] uppercase text-[#c99726]">
-            Acesso Rápido • Web App Zé & Barba
+            Acesso Rápido • App Zé & Barba
           </span>
           <h2 class="text-2xl sm:text-3xl font-bold text-white">
             Salve na tela inicial do seu celular como um App.
           </h2>
           <p class="text-sm text-neutral-300/80 leading-relaxed">
-            Clientes frequentes podem adicionar este link direto na tela inicial do iPhone ou Android e agendar com 1 toque, sem ocupar memória e sem precisar de senha.
+            Adicione na tela inicial do iPhone ou Android: ao abrir pelo ícone, você cai direto na tela de agendamento da Zé & Barba em 1 toque, sem ocupar memória.
           </p>
         </div>
 
@@ -448,7 +557,7 @@
   </main>
 
   <!-- FOOTER COM ASSINATURA DA MARCA -->
-  <footer class="relative z-10 border-t border-white/10 frosted-panel py-10 px-5 sm:px-8">
+  <footer class="landing-only relative z-10 border-t border-white/10 frosted-panel py-10 px-5 sm:px-8">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-neutral-500">
       <div class="flex items-center gap-4">
         <img 
@@ -467,7 +576,108 @@
 
   <script>
     // =========================================================
-    // 0. ANIMAÇÃO DE FUNDO: PROXIMITY HOVERS (CANVAS 60FPS)
+    // 0. ÍCONE PWA (TESOURA + BIGODE MUSTACHE) GERADO EM ALTA RES
+    // =========================================================
+    (() => {
+      const iconCanvas = document.createElement('canvas');
+      iconCanvas.width = 512;
+      iconCanvas.height = 512;
+      const c = iconCanvas.getContext('2d');
+
+      // Fundo preto fosco com leve borda dourada
+      c.fillStyle = '#090909';
+      c.fillRect(0, 0, 512, 512);
+
+      c.strokeStyle = 'rgba(201, 151, 38, 0.35)';
+      c.lineWidth = 10;
+      c.strokeRect(24, 24, 464, 464);
+
+      c.strokeStyle = '#c99726';
+      c.fillStyle = '#c99726';
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      // Tesoura estilizada (parte superior)
+      c.lineWidth = 14;
+      // Lâminas cruzadas
+      c.beginPath();
+      c.moveTo(190, 110);
+      c.lineTo(315, 235);
+      c.moveTo(322, 110);
+      c.lineTo(197, 235);
+      c.stroke();
+
+      // Argolas da tesoura
+      c.lineWidth = 13;
+      c.beginPath();
+      c.arc(185, 252, 26, 0, Math.PI * 2);
+      c.stroke();
+
+      c.beginPath();
+      c.arc(327, 252, 26, 0, Math.PI * 2);
+      c.stroke();
+
+      // Pino central
+      c.beginPath();
+      c.arc(256, 174, 6, 0, Math.PI * 2);
+      c.fill();
+
+      // Bigode Mustache Clássico (parte inferior)
+      c.beginPath();
+      c.moveTo(256, 338);
+      c.bezierCurveTo(232, 312, 175, 318, 145, 355);
+      c.bezierCurveTo(125, 378, 95, 372, 92, 350);
+      c.bezierCurveTo(88, 388, 128, 412, 178, 396);
+      c.bezierCurveTo(215, 384, 240, 366, 256, 356);
+      c.bezierCurveTo(272, 366, 297, 384, 334, 396);
+      c.bezierCurveTo(384, 412, 424, 388, 420, 350);
+      c.bezierCurveTo(417, 372, 387, 378, 367, 355);
+      c.bezierCurveTo(337, 318, 280, 312, 256, 338);
+      c.closePath();
+      c.fill();
+
+      const pngDataUrl = iconCanvas.toDataURL('image/png');
+
+      // Aplica como ícone no iOS (Safari) e Favicon
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = pngDataUrl;
+      document.head.appendChild(appleIcon);
+
+      const favIcon = document.createElement('link');
+      favIcon.rel = 'icon';
+      favIcon.type = 'image/png';
+      favIcon.href = pngDataUrl;
+      document.head.appendChild(favIcon);
+    })();
+
+    // =========================================================
+    // 1. DETECÇÃO DO MODO PWA STANDALONE + BOTÃO DE PREVIEW
+    // =========================================================
+    (() => {
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true ||
+        new URLSearchParams(window.location.search).get('app') === '1';
+
+      const toggleBtn = document.getElementById('toggle-pwa-preview');
+
+      if (isStandalone) {
+        document.body.classList.add('is-pwa-mode');
+        if (toggleBtn) toggleBtn.textContent = 'Ver Site Completo';
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const active = document.body.classList.toggle('is-pwa-mode');
+          toggleBtn.textContent = active ? 'Ver Site Completo' : 'Simular App';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+    })();
+
+    // =========================================================
+    // 2. ANIMAÇÃO DE FUNDO: PROXIMITY HOVERS (CANVAS 60FPS)
     // =========================================================
     (() => {
       const canvas = document.getElementById('proximity-canvas');
@@ -529,7 +739,6 @@
             ? Math.pow(1 - dist / radius, 1.7)
             : 0;
 
-          // Suavização com inércia (rastro elegante ao mover o mouse)
           item.energy += (target - item.energy) * (target > item.energy ? 0.22 : 0.06);
 
           if (target > 0.01) {
@@ -544,7 +753,6 @@
           ctx.translate(item.x, item.y);
           ctx.rotate(item.angle * item.energy);
 
-          // Mistura branco discreto em repouso -> amarelo fechado (#c99726) na proximidade
           if (item.energy > 0.03) {
             ctx.strokeStyle = `rgba(201, 151, 38, ${alpha.toFixed(3)})`;
           } else {
@@ -569,7 +777,7 @@
     })();
 
     // =========================================================
-    // 1. ANIMAÇÃO DE PULSO NOS BOTÕES DO CODEPEN
+    // 3. ANIMAÇÃO DE PULSO NOS BOTÕES DO CODEPEN
     // =========================================================
     document.querySelectorAll('.ui-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -581,7 +789,7 @@
     });
 
     // =========================================================
-    // 2. SCROLL REVEAL
+    // 4. SCROLL REVEAL
     // =========================================================
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
@@ -591,19 +799,30 @@
     document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
 
     // =========================================================
-    // 3. LÓGICA INTERATIVA DO "APP DE AGENDAMENTO"
+    // 5. LÓGICA INTERATIVA DO AGENDAMENTO (NOME + BARBEIRO + SERVIÇO)
     // =========================================================
+    let selectedBarber = 'O disponível da rodada';
     let selectedService = 'Corte + Barba Completo';
     let selectedPrice = 'R$ 85';
     let selectedTime = '14:30';
 
+    const nameInput = document.getElementById('client-name');
     const summaryText = document.getElementById('summary-text');
     const summaryPrice = document.getElementById('summary-price');
 
     function updateSummary() {
-      summaryText.textContent = `${selectedService} • ${selectedTime}`;
+      summaryText.textContent = `${selectedService} (${selectedBarber}) • ${selectedTime}`;
       summaryPrice.textContent = selectedPrice;
     }
+
+    document.querySelectorAll('#barber-list .app-option').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('#barber-list .app-option').forEach(el => el.classList.remove('selected'));
+        item.classList.add('selected');
+        selectedBarber = item.dataset.barber;
+        updateSummary();
+      });
+    });
 
     document.querySelectorAll('#service-list .app-option').forEach(item => {
       item.addEventListener('click', () => {
@@ -625,9 +844,22 @@
     });
 
     document.getElementById('confirm-booking-btn').addEventListener('click', () => {
+      const clientName = nameInput.value.trim();
+
+      if (!clientName) {
+        nameInput.focus();
+        nameInput.style.borderColor = '#c99726';
+        nameInput.placeholder = 'Por favor, digite seu nome antes de confirmar';
+        return;
+      }
+
       const phone = '5521999999999';
       const msg = encodeURIComponent(
-        `Fala Zé & Barba! Vim pelo app de agendamento e quero reservar:\n• Serviço: ${selectedService} (${selectedPrice})\n• Horário: ${selectedTime}`
+        `Fala Zé & Barba! Quero confirmar meu horário pelo App:\n` +
+        `• Nome: ${clientName}\n` +
+        `• Profissional: ${selectedBarber}\n` +
+        `• Serviço: ${selectedService} (${selectedPrice})\n` +
+        `• Horário: ${selectedTime}`
       );
       window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
     });
